@@ -1,0 +1,57 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Environment variables
+.env
+*.env.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Database
+*.db
+*.sqlite
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Rust/Tauri
+target/
+Cargo.lock
+# ...but the backend binary pins its dependencies, so keep its lockfile.
+!server/Cargo.lock
+# Tauri-generated ACL schemas (regenerated on every build).
+src-tauri/gen/
+
+# Test coverage
+coverage/
+
+# Build outputs
+dist/*
+!dist/NEXUS_*.exe
+!dist/NEXUS_*.msi
+build/
+*.exe
+*.msi
+!dist/NEXUS_*.exe
+!dist/NEXUS_*.msi
+*.dmg
+*.app
+*.deb
+*.AppImage
+
+# Temporary files
+tmp/
+temp/
+*.tmp

@@ -1,0 +1,57 @@
+services:
+  postgres:
+    restart: unless-stopped
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: nexus
+      POSTGRES_USER: nexus
+      POSTGRES_PASSWORD: nexus_dev_password
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexus -d nexus"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - nexus_pg:/var/lib/postgresql/data
+
+  server:
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 8787
+      NODE_ENV: production
+      DATABASE_URL: postgresql://nexus:nexus_dev_password@postgres:5432/nexus
+      JWT_SECRET: ${JWT_SECRET:-change-me-to-a-random-value-at-least-64-characters-long-xxxxxx}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      STUN_URLS: ${STUN_URLS:-stun:stun.l.google.com:19302,stun:stun1.l.google.com:19302,stun:stun.cloudflare.com:3478}
+      # Set these (and run `docker compose --profile turn up`) to enable TURN:
+      TURN_URLS: ${TURN_URLS:-}
+      TURN_SECRET: ${TURN_SECRET:-}
+    ports:
+      - "8787:8787"
+
+  # Optional TURN relay for strict/symmetric NAT (common on RU mobile networks).
+  # Enable with: docker compose --profile turn up
+  # Requires a public IP and TURN_URLS=turn:<PUBLIC_IP>:3478 + a TURN_SECRET.
+  coturn:
+    image: coturn/coturn:4.6-alpine
+    profiles: ["turn"]
+    network_mode: host
+    restart: unless-stopped
+    command: >
+      -n --use-auth-secret
+      --static-auth-secret=${TURN_SECRET:-change-me-turn-secret}
+      --realm=nexus
+      --min-port=49152 --max-port=65535
+      --fingerprint --no-cli --no-tls --no-dtls
+
+volumes:
+  nexus_pg:

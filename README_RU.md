@@ -1,6 +1,6 @@
 # NEXUS 0.3.1 — Windows P2P voice & screen sharing
 
-OLED-тёмный desktop-клиент на Tauri 2 + Rust и WebRTC. Это публичный MVP-проект, не законченная замена Discord.
+OLED-тёмный desktop-клиент на Tauri 2 + Rust и WebRTC с сигнальным сервером на Rust (Axum + Tokio + SQLx). Это публичный MVP-проект, не законченная замена Discord.
 
 ## Реализовано в исходниках
 - Аккаунты: регистрация/вход, bcrypt-хеширование паролей, JWT.
@@ -27,19 +27,23 @@ OLED-тёмный desktop-клиент на Tauri 2 + Rust и WebRTC. Это п�
 
 ## Локальный запуск backend
 
-Требуются Node.js 20+ и Docker Desktop.
+Бэкенд переписан на **Rust (Axum + Tokio + SQLx)**; протокол, схема БД и формат
+JWT/bcrypt совместимы со старым Node-сервером, клиенты менять не нужно.
 
-```powershell
-docker compose up -d postgres
-cd signaling
-Copy-Item .env.example .env
+Самый простой путь — всё в Docker:
+
+```bash
+JWT_SECRET=$(openssl rand -hex 48) docker compose up --build
 ```
 
-В `.env` замени `JWT_SECRET` на длинную случайную строку. Затем:
+Либо локально, через Cargo (нужны Rust/Cargo и Docker для PostgreSQL):
 
-```powershell
-npm install
-npm start
+```bash
+docker compose up -d postgres
+cd server
+cp .env.example .env
+# в .env замени JWT_SECRET на длинную случайную строку
+cargo run --release
 ```
 
 Проверка: открой `http://localhost:8787/health`.
@@ -80,10 +84,10 @@ git push origin v0.3.1
 Workflow соберёт установщики и прикрепит их к релизу.
 
 ## Развёртывание backend
-Нужен Node.js Web Service с поддержкой WebSocket и отдельная PostgreSQL база. Задай `DATABASE_URL`, `JWT_SECRET`, `PORT` (обычно платформа сама задаёт), `PGSSL` (не `disable` в production). При включённом TURN добавь `TURN_URLS` и `TURN_SECRET`. В бесплатном тарифе обязательно проверь persistent storage/DB retention, sleep и ограничения исходящего трафика.
+Нужен Rust Web Service (или готовый Docker-образ из `server/Dockerfile`) с поддержкой WebSocket и отдельная PostgreSQL база. Задай `DATABASE_URL`, `JWT_SECRET`, `PORT` (обычно платформа сама задаёт). TLS для базы включается через `?sslmode=require` в `DATABASE_URL`. При включённом TURN добавь `TURN_URLS` и `TURN_SECRET`. В бесплатном тарифе обязательно проверь persistent storage/DB retention, sleep и ограничения исходящего трафика.
 
 ## Проверки перед публичным релизом
-- `npm test` в `signaling/` (8 автоматических проверок в текущей версии)
+- `cargo test` в `server/` (юнит-тесты правил никнеймов, email, комнат и паролей)
 - Регистрация/вход/повторный вход
 - Проверка сохранения истории после перезапуска backend
 - P2P между двумя разными сетями, включая мобильную точку доступа
