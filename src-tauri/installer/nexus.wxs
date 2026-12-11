@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MSI definition for the NEXUS desktop app (Windows x64).
+
+  Built with wixl (GNOME msitools) so the .msi can be produced on Linux/macOS
+  without a Windows host. Pass the binary and icon paths as preprocessor
+  variables, e.g.:
+
+    wixl -a x64 \
+      -D ExePath=target/x86_64-pc-windows-msvc/release/nexus.exe \
+      -D IconPath=icons/icon.ico \
+      -o NEXUS_0.4.0_x64.msi src-tauri/installer/nexus.wxs
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*"
+           Name="NEXUS"
+           Language="1033"
+           Version="$(var.ProductVersion)"
+           Manufacturer="NEXUS"
+           UpgradeCode="8F61E91D-71A3-4CE0-BD97-422BD44A6DF1">
+
+    <!-- Target architecture (x64) is selected with wixl's `-a x64` flag. -->
+    <Package InstallerVersion="500"
+             Compressed="yes"
+             InstallScope="perMachine"
+             Manufacturer="NEXUS"
+             Description="$(var.ProductDescription)" />
+
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="nexus.ico" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="nexus.ico" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/arseniyarseez-beep/nexus-win10-11" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="NEXUS">
+          <Component Id="MainExecutable" Guid="28D58E74-9868-4776-ABCC-A029A6AC666C" Win64="yes">
+            <File Id="NexusExe" Name="nexus.exe" Source="$(var.ExePath)" KeyPath="yes">
+              <Shortcut Id="StartMenuShortcut"
+                        Directory="ProgramMenuFolder"
+                        Name="NEXUS"
+                        WorkingDirectory="INSTALLFOLDER"
+                        Icon="nexus.ico"
+                        Advertise="yes" />
+              <Shortcut Id="DesktopShortcut"
+                        Directory="DesktopFolder"
+                        Name="NEXUS"
+                        WorkingDirectory="INSTALLFOLDER"
+                        Icon="nexus.ico"
+                        Advertise="yes" />
+            </File>
+          </Component>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder" />
+      <Directory Id="DesktopFolder" />
+    </Directory>
+
+    <Feature Id="MainFeature" Title="NEXUS" Level="1">
+      <ComponentRef Id="MainExecutable" />
+    </Feature>
+  </Product>
+</Wix>
