@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+*.env.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Database
+*.db
+*.sqlite
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Rust/Tauri
+target/
+
+# Test coverage
+coverage/
+
+# Build outputs
+dist/
+build/
+*.exe
+*.msi
+*.dmg
+*.app
+*.deb
+*.AppImage
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+src-tauri/gen/

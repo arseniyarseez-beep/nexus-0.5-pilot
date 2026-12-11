@@ -1,0 +1,23 @@
+# Render.com Blueprint — free deploy of the NEXUS signaling server + web client.
+# The server serves the browser client, so the deployed URL opens the app.
+# Set DATABASE_URL (your managed Postgres, e.g. Aiven) in the Render dashboard.
+services:
+  - type: web
+    name: nexus
+    runtime: docker
+    plan: free
+    dockerfilePath: ./signaling/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PGSSL
+        value: require
+      - key: NODE_ENV
+        value: production
+      # Free public TURN (Metered OpenRelay) is used automatically so strict
+      # NAT / CGNAT connects. Set FREE_TURN=0 if you configure your own TURN.
